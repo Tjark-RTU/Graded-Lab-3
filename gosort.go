@@ -31,26 +31,88 @@ func ChunkCount(n int) int {
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
-	// TODO
-	return nil
+	length := len(nums)
+	min_increase := length / k
+	max_increase := length / k + 1
+	largerChunks := length - (k * min_increase)
+	returnSlice := make([][]int,k)
+
+	startIndex := 0
+	for i := 0; i < k; i++ {
+		var increase int
+		if largerChunks > 0{
+			increase = max_increase
+			largerChunks = largerChunks -1	
+		}else {
+			increase = min_increase
+		}
+		currSlice := make([]int, increase)
+		currSlice = nums[startIndex:startIndex+increase]
+		returnSlice[i] = currSlice
+		startIndex += increase
+
+	}
+
+
+	
+	return returnSlice
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	returnSlice := make([]int,0, len(a) + len(b))
+	a_index,b_index := 0,0
+	for true{
+		if!(a_index < len(a)){
+			returnSlice = append(returnSlice, b[b_index:len(b)]...)
+			break
+		}
+		if!(b_index < len(b)){
+			returnSlice = append(returnSlice, a[a_index:len(a)]...)
+			break
+		}
+		
+		if a[a_index] < b[b_index]{
+			returnSlice = append(returnSlice,a[a_index])
+			a_index += 1
+		}else{
+			returnSlice = append(returnSlice,b[b_index])
+			b_index += 1
+		}
+
+	}
+	return returnSlice
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	length := len(chunks)
+	if length == 0 {
+		return nil
+	}else if length == 1{
+    	dst := make([]int, len(chunks[0]))
+		copy(dst, chunks[0])
+		return dst
+	}else{
+		middle := length / 2
+		left := MergeAll(chunks[0:middle])
+		right := MergeAll(chunks[middle:length])
+		return MergeTwo(left, right)
+	}
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+	for _, name := range []string{"a", "b", "c"} {
+		wg.Add(1)              // one more goroutine to wait for (before starting it!)
+		go func(s string) {
+			defer wg.Done()    // this goroutine is finished
+			fmt.Println(s)
+		}(name)
+	}
+	wg.Wait()                  // blocks until every Done() has happened
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
