@@ -5,6 +5,10 @@ package main
 
 import(
 	"math"
+	"sync"
+	"strings"
+	"fmt"
+	"strconv"
 )
 
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
@@ -105,12 +109,12 @@ func MergeAll(chunks [][]int) []int {
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
 	var wg sync.WaitGroup
-	for _, name := range []string{"a", "b", "c"} {
+	for _, chunk := range chunks {
 		wg.Add(1)              // one more goroutine to wait for (before starting it!)
-		go func(s string) {
+		go func(chunk []int) {
 			defer wg.Done()    // this goroutine is finished
-			fmt.Println(s)
-		}(name)
+			sortFn(chunk)
+		}(chunk)
 	}
 	wg.Wait()                  // blocks until every Done() has happened
 }
@@ -119,13 +123,33 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	dst := make([]int, len(nums))
+	copy(dst, nums)
+	
+	count := ChunkCount(len(dst))
+	chunks := SplitChunks(dst, count)
+	SortChunks(chunks,SortChunk)
+	merged := MergeAll(chunks)
+	return merged
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	lines := strings.Split(text, "\n")
+	returnSlice := make([]int,0)
+
+	for index, line := range lines {
+		lineTrimmed := strings.TrimSpace(line)
+		if lineTrimmed == ""{
+			continue
+		}
+		num, err := strconv.Atoi(lineTrimmed)
+		if err != nil{
+			return nil, fmt.Errorf("line %d: ...", index + 1)
+		}
+		returnSlice = append(returnSlice, num)
+
+	}
+	return returnSlice,nil
 }
